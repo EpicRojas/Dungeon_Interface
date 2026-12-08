@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>地牢布局</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="layout">
+    <main class="stage" id="stage">
+        <div class="arena" id="arena">
+            <div class="boss-slot" id="bossSlot"><img id="bossImg" alt="魔王居所"></div>
+            <div class="dungeon" id="dungeon"></div>
+        </div>
+    </main>
+
+    <aside class="side">
+        <section class="block">
+            <h2>地牢尺寸</h2>
+            <input type="range" id="sizeSlider" min="0" max="4" step="1" value="0">
+            <div class="size-row">
+                <output id="sizeLabel">3 × 3</output>
+                <span class="dim">高 × 宽</span>
+            </div>
+        </section>
+
+        <section class="block">
+            <label class="check"><input type="checkbox" id="bossToggle" checked> 显示魔王居所</label>
+            <button id="resetBtn" class="wide">重置所有建筑</button>
+        </section>
+
+        <section class="block">
+            <h2>布局文件</h2>
+            <button id="exportBtn">导出 JSON</button>
+            <button id="importBtn">导入 JSON</button>
+            <input type="file" id="importFile" accept=".json,application/json" hidden>
+        </section>
+
+        <section class="block grow">
+            <h2>选中的建筑</h2>
+            <div id="infoBody"></div>
+        </section>
+    </aside>
+</div>
+
+<section class="palette">
+    <div class="filters" id="filters"></div>
+    <div class="items" id="items"></div>
+</section>
+
+<div id="ghost" hidden></div>
+
+<script src="assets.js"></script>
+<script src="tags.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

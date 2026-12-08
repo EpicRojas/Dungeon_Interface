@@ -1,0 +1,301 @@
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+    margin: 0;
+    background: #0d1418;
+    color: #cfd6db;
+    font: 13px/1.5 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+img {
+    -webkit-user-drag: none;
+    /*user-drag: none;*/
+}
+
+/* ── 上半部分 ── */
+.layout {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+.stage {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow: hidden;
+}
+
+.arena {
+    --cw: 120px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.boss-slot {
+    width: calc(var(--cw) * 1.2);
+    flex: none;
+}
+
+.boss-slot img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.dungeon {
+    --ar: 1.4923;
+    --ch: calc(var(--cw) / var(--ar));
+    --gap: 18px;                                  /* 格子间距，改成 4px 之类即可 */
+    --pitch-x: calc(var(--cw) + var(--gap));
+    --pitch-y: calc(var(--ch) + var(--gap));
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 3), var(--cw));
+    grid-template-rows: repeat(var(--rows, 3), var(--ch));
+    gap: var(--gap);
+}
+
+.cell {
+    background-image: var(--plate);
+    background-size: 100% 100%;
+}
+
+.cell.covered { visibility: hidden; }
+
+.placed {
+    position: absolute;
+    left: calc(var(--pitch-x) * var(--c));
+    top: calc(var(--pitch-y) * var(--r));
+    width: calc(var(--cw) * var(--w) + var(--gap) * (var(--w) - 1));
+    height: calc(var(--ch) * var(--h) + var(--gap) * (var(--h) - 1));
+    cursor: grab;
+}
+
+.placed img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.placed.dragging { opacity: .3; }
+
+.placed.selected {
+    outline: 1px solid #c8a06a;
+    outline-offset: -2px;
+}
+
+.hint {
+    position: absolute;
+    left: calc(var(--pitch-x) * var(--c));
+    top: calc(var(--pitch-y) * var(--r));
+    width: calc(var(--cw) * var(--w) + var(--gap) * (var(--w) - 1));
+    height: calc(var(--ch) * var(--h) + var(--gap) * (var(--h) - 1));
+    border: 1px solid #7fd08a;
+    background: rgba(127, 208, 138, .18);
+    pointer-events: none;
+    z-index: 5;
+}
+
+.hint.bad {
+    border-color: #d97070;
+    background: rgba(217, 112, 112, .18);
+}
+
+/* ── 右侧设置 ── */
+.side {
+    width: 240px;
+    flex: none;
+    border-left: 1px solid #232b31;
+    padding: 4px 14px 14px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.block { padding: 12px 0; border-bottom: 1px solid #1c2429; }
+.block.grow { border-bottom: 0; flex: 1; }
+
+.block h2 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #8a959c;
+    letter-spacing: .06em;
+}
+
+.block button { margin: 0 4px 4px 0; }
+.block button.wide { display: block; width: 100%; margin: 4px 0 0; }
+
+button {
+    background: #18222a;
+    border: 1px solid #2b343b;
+    color: #cfd6db;
+    padding: 4px 10px;
+    font: inherit;
+    cursor: pointer;
+    border-radius: 2px;
+}
+
+button:hover { border-color: #4a565f; color: #fff; }
+button.danger:hover { border-color: #a05050; color: #ffb3b3; }
+
+input[type=range] {
+    width: 100%;
+    accent-color: #c8a06a;
+}
+
+.size-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-top: 2px;
+}
+
+#sizeLabel { font-size: 14px; color: #e6dcc8; }
+.dim { color: #6f7a81; font-size: 11px; }
+
+.check {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #b9c2c8;
+    cursor: pointer;
+}
+
+/* ── 选中信息 ── */
+.info-name { font-size: 14px; margin-bottom: 2px; }
+.info-meta { color: #7d878e; font-size: 12px; margin-bottom: 8px; }
+.info-empty { color: #5d666c; font-size: 12px; }
+
+/* ── 下方存放区 ── */
+.palette {
+    flex: none;
+    height: 36vh;
+    min-height: 190px;
+    display: flex;
+    flex-direction: column;
+    border-top: 1px solid #232b31;
+}
+
+.filters {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 8px 14px;
+    border-bottom: 1px solid #1c2429;
+}
+
+.fgroup { display: flex; align-items: center; gap: 3px; }
+.fgroup > .label { color: #6f7a81; font-size: 12px; margin-right: 3px; }
+
+.chip {
+    background: none;
+    border: 1px solid #2b343b;
+    color: #a9b3ba;
+    padding: 1px 8px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    border-radius: 2px;
+}
+
+.chip:hover { border-color: #4a565f; }
+.chip.active { border-color: #c8a06a; color: #e8d5b8; }
+.chip.rare { color: #509cff; }
+.chip.epic { color: #a764ff; }
+.chip.lege { color: #ffb13b; }
+
+#search {
+    background: #121a1f;
+    border: 1px solid #2b343b;
+    color: #cfd6db;
+    padding: 2px 8px;
+    font: inherit;
+    font-size: 12px;
+    width: 140px;
+    border-radius: 2px;
+}
+
+.items {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 10px 8px;
+}
+
+.item {
+    width: var(--iw, 52.5px);
+    cursor: grab;
+}
+
+.item .thumb {
+    width: 100%;
+    aspect-ratio: var(--ar);
+}
+
+.item .thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.item .name {
+    font-size: 11px;
+    text-align: center;
+    line-height: 1.3;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.item .meta {
+    font-size: 10px;
+    color: #5d666c;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.comm { color: #c9c8c9; }
+.rare { color: #509cff; }
+.epic { color: #a764ff; }
+.lege { color: #ffb13b; }
+.hero { color: #ff5555; }
+
+/* ── 拖拽影 ── */
+#ghost {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: .8;
+}
+
+#ghost img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
